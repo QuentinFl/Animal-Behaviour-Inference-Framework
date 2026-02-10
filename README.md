@@ -115,6 +115,38 @@ Smarter-labelme will automatically download pretrained network weights via torch
 12. Continue this process for all frames. If new objects appear in the video, add new bounding boxes, then repeat from step 8 on that frame. Objects that disappeared can simply be deleted.
 13. The Annotations will be stored in machine readable JSON files in the `Annotations` subfolder of your input directory.
 
+## Temporal Classifier
+
+The temporal classifier extends the single-frame behavior classifier by analyzing sequences of 5 consecutive frames rather than individual images. This allows the model to capture motion patterns over time, improving classification of dynamic behaviors like walking and running.
+
+The model uses a **ResNet3D-18** architecture with 3D convolutions, followed by a dropout layer (0.5) for regularization. It is trained with the Adam optimizer and a StepLR scheduler.
+
+The temporal pipeline lives in `ClassifierNetwork/` and consists of the following files:
+
+- `make_temporal_training_data.py` generates the dataset from annotated videos. It extracts sequences of consecutive frames for each tracked animal, splits them by zebra ID to prevent data leakage, and applies augmentation if needed.
+- `temporal_net.py` defines the ResNet3D-18 model architecture.
+- `temporal_train.py` runs the training loop and saves model snapshots.
+- `temporal_dataloader.py` handles loading frame sequences for PyTorch.
+- `temporal_heatmaptest.py` evaluates the model on the test set and generates Class Activation Map (CAM) heatmaps showing which regions of the image the model focuses on.
+- `solver.py` configures the optimizer (Adam).
+
+```bash
+# Generate temporal dataset
+python3 ClassifierNetwork/make_temporal_training_data.py \
+    <annotated_video_folders...> <output_folder> \
+    --temporal-window 5 --sequences-per-class 2000
+
+# Train
+python3 ClassifierNetwork/temporal_train.py \
+    --traindata <output>/train --testdata <output>/val \
+    --save-model-directory snapshots --epochs 40
+
+# Evaluate with CAM heatmaps
+python3 ClassifierNetwork/temporal_heatmaptest.py \
+    --testdata <output>/test snapshots/best.pt heatmaps/
+```
+
+
 ## Acknowledgement
 
 This repo is built on top of Smart-Labelme [bhavyaajani/smart-labelme](https://github.com/bhavyaajani/smart-labelme).

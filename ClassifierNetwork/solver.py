@@ -3,4 +3,4 @@ import torch
 import torch.optim as optim
 
 def solver(parameters,cfg,args):
-    return optim.Adadelta(parameters, lr=args.lr)
+    return optim.Adam(parameters, lr=args.lr, betas=(0.9, 0.999))
