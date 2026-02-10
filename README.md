@@ -17,7 +17,9 @@ Welcome to the repo to perform fast, large-scale, semi-automatic inference of an
 <br/>
 
 ## Description
-The animal behavior inference workflow is built on top of the open-source graphical image annotation tool [Smarter-labelme](https://github.com/robot-perception-group/smarter-labelme) with the goal of minimizing the cumbersome and time-intensive 
+This is a fork of the [original framework](https://github.com/robot-perception-group/Animal-Behaviour-Inference-Framework) by the Robot Perception Group, extended by [Quentin Flamarion](https://github.com/QuentinFl) and Sacha Corporeau (2026) with a **temporal behavior classifier** based on ResNet3D-18, which classifies animal behaviors from sequences of consecutive frames rather than single images. See the [Temporal Classifier](#temporal-classifier) section below for details.
+
+The animal behavior inference workflow is built on top of the open-source graphical image annotation tool [Smarter-labelme](https://github.com/robot-perception-group/smarter-labelme) with the goal of minimizing the cumbersome and time-intensive
 manual effort associated with generating reliable behavior-dense annotated datasets. The generated dataset can be easily used to train diverse machine learning models as well as to perform behavioral analysis.
 
 ## Advantages
